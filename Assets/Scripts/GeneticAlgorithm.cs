@@ -18,7 +18,6 @@ public class GeneticAlgorithm<T>
     protected Func<T> _randomGene;
     protected Func<int, float> _fitnessFunction;
 
-
     public GeneticAlgorithm(int populationSize, int dnaSize, Random random, Func<T> randomGene, Func<int, float> fitnessFunction, uint bestIndexThreshold, float mutationRate = 0.01f)
     {
         Generation = 1;
