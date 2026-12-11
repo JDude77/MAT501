@@ -11,21 +11,21 @@ public class Criminal : MonoBehaviour
     private int _kills = 0;
     private int _successfulHides = 0;
 
-    private readonly List<int> _criminalActions = new();
+    private readonly List<uint> _criminalActions = new();
     private Action _updateAction;
 
-    private int _actionSize;
-    private int _stateSize;
+    private uint _actionSize;
+    private uint _stateSize;
 
     private readonly CriminalGameState _gameState = new();
 
     private void Awake()
     {
-        _actionSize = Enum.GetNames(typeof(Action)).Length;
+        _actionSize = (uint)Enum.GetNames(typeof(Action)).Length;
         _updateAction = Action.None;
     }
 
-    public void Init(int stateSize)
+    public void Init(uint stateSize)
     {
         _kills = 0;
         _successfulHides = 0;
@@ -33,7 +33,7 @@ public class Criminal : MonoBehaviour
         _stateSize = stateSize;
     }
 
-    public void SetGene(CriminalDNA<int> geneData)
+    public void SetGene(CriminalDNA<uint> geneData)
     {
         if (geneData.Genes.Length != _stateSize)
         {

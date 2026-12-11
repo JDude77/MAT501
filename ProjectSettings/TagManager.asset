@@ -6,6 +6,9 @@ TagManager:
   tags:
   - Floor
   - Wall
+  - Criminal
+  - Police
+  - Citizen
   layers:
   - Default
   - TransparentFX
@@ -42,6 +45,9 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Sprites
+    uniqueID: 3715109429
     locked: 0
   m_RenderingLayers:
   - Default

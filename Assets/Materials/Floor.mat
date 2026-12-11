@@ -59,11 +59,11 @@ Material:
     - _QueueOffset: 0
     - _ZWrite: 0
     m_Colors:
-    - _Color: {r: 0.2830189, g: 0.22027414, b: 0.2657383, a: 1}
+    - _Color: {r: 0.46772873, g: 0.24603951, b: 0.5377358, a: 1}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
---- !u!114 &4854691437322971128
+--- !u!114 &6281107715162153300
 MonoBehaviour:
   m_ObjectHideFlags: 11
   m_CorrespondingSourceObject: {fileID: 0}
