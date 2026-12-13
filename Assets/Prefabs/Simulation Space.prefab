@@ -293,6 +293,7 @@ Transform:
   m_LocalScale: {x: 1.8, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 8554606878279445082}
   - {fileID: 1936349849821720609}
   - {fileID: 7942374563483030165}
   - {fileID: 2589386516970332675}
@@ -491,6 +492,67 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &6233132667853322023
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8554606878279445082}
+  - component: {fileID: 9146502388472125699}
+  m_Layer: 0
+  m_Name: SimObj
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8554606878279445082
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6233132667853322023}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2354205199559201766}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9146502388472125699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6233132667853322023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: befcdeb983e3b9740b70f922df0ab09b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Simulation
+  _populationSize: 50
+  _maxNumSimulationSteps: 20
+  _numPossibleMoves: 10
+  _mutationRate: 0.01
+  _bestIndexThreshold: 0
+  _simulationTimeScale: 1
+  _numCitizens: 1
+  _numPolice: 1
+  _criminalPrefab: {fileID: 3649744013223879105, guid: ef2bfe3bef6d51c4eb714d18f92f7711, type: 3}
+  _policePrefab: {fileID: 8661411733372427750, guid: 9f3323e29e2c4a845bc29c2347995458, type: 3}
+  _citizenPrefab: {fileID: 8488999324525634725, guid: ec2fb35c62b19ed4d827aa15188f105f, type: 3}
+  _criminalSpawnPoint: {fileID: 7473805409663298450}
+  _policeSpawnPoints:
+  - {fileID: 8122572287946266966}
+  _citizenSpawnPoints:
+  - {fileID: 7335248391106801514}
+  _filePath: 
 --- !u!1 &6427806312397394771
 GameObject:
   m_ObjectHideFlags: 0

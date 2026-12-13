@@ -17,6 +17,10 @@ public class Criminal : MonoBehaviour
     private uint _actionSize;
     private uint _stateSize;
 
+    private bool _isHiding;
+    private bool _isBeingChased;
+    private bool _isDead;
+
     private readonly CriminalGameState _gameState = new();
 
     private void Awake()
@@ -29,6 +33,9 @@ public class Criminal : MonoBehaviour
     {
         _kills = 0;
         _successfulHides = 0;
+        _isBeingChased = false;
+        _isHiding = false;
+        _isDead = false;
 
         _stateSize = stateSize;
     }
@@ -59,9 +66,9 @@ public class Criminal : MonoBehaviour
         }
     }
 
-    public void SetGameState(int stateBoolBits, Vector2 targetPosition, Vector2 closestPolicePosition, Vector2 closestCitizenPosition)
+    public void SetGameState(int stateBoolBits, Simulation.ClosestCitizenRange closestCitizenRange, Simulation.ClosestPoliceRange closestPoliceRange)
     {
-        _gameState.Update(stateBoolBits, targetPosition, closestPolicePosition, closestCitizenPosition);
+        _gameState.Update(stateBoolBits, closestCitizenRange, closestPoliceRange);
     }
 
     public void SelectAction()
@@ -115,5 +122,20 @@ public class Criminal : MonoBehaviour
                 // TODO
                 break;
         }
+    }
+
+    public bool GetIsHiding()
+    {
+        return _isHiding;
+    }
+
+    public bool GetIsBeingChased()
+    {
+        return _isBeingChased;
+    }
+
+    internal bool GetIsDead()
+    {
+        return _isDead;
     }
 }

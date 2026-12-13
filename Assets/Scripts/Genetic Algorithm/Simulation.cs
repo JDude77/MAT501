@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class Simulation : MonoBehaviour
 {
-    public readonly Dictionary<Criminal.Action, string> ActionStringMapping = new()
+    public static readonly Dictionary<Criminal.Action, string> ActionStringMapping = new()
     {
         { Criminal.Action.None,                     "Action_None" },
         { Criminal.Action.Wander,                   "Action_Wander" },
@@ -15,6 +15,9 @@ public class Simulation : MonoBehaviour
         { Criminal.Action.HideFromPolice,           "Action_Hide" }
     };
 
+    public enum ClosestCitizenRange { KillRange, Close, Far };
+    public enum ClosestPoliceRange { KillRange, Close, Far };
+
     #region Genetic Algorithm Parameters
     [Header("Genetic Algorithm Parameters")]
     [SerializeField]
@@ -22,12 +25,12 @@ public class Simulation : MonoBehaviour
     private uint _populationSize = 50;
 
     [SerializeField]
-    [Range(1, 50)]
-    private uint _maxNumSimulationSteps = 20;
+    [Range(1, 100)]
+    private uint _maxGenerations = 30;
 
     [SerializeField]
     [Range(1, 50)]
-    private uint _numPossibleMoves = 10;
+    private uint _maxNumSimulationSteps = 20;
 
     [SerializeField]
     [Range(0, 1)]
@@ -36,6 +39,9 @@ public class Simulation : MonoBehaviour
     [SerializeField]
     [Range(0, 50)]
     private uint _bestIndexThreshold;
+    
+    private uint _currentSimulationStep = 0;
+    private readonly uint _numPossibleMoves = (uint)ActionStringMapping.Count;
     #endregion
 
     #region Game Parameters
@@ -54,6 +60,14 @@ public class Simulation : MonoBehaviour
     [Range(1, 5)]
     [InspectorName("Number Of Simultaneous Police")]
     private uint _numPolice;
+
+    [SerializeField]
+    [Range(1, 10)]
+    private uint _killRange;
+
+    [SerializeField]
+    [Range(1, 200)]
+    private uint _sightRange;
     #endregion
 
     #region Game Prefabs
@@ -88,17 +102,74 @@ public class Simulation : MonoBehaviour
     private uint _currentGeneration = 0;
     private uint _numStates;
     private bool _isSimulationRunning = false;
+    private bool _simulationOngoing = true;
 
     [SerializeField]
     private string _filePath;
 
     private void Start()
     {
+        _numStates = (uint)Enum.GetNames(typeof(Criminal.Action)).Length;
+
         _random = new();
 
         _geneticAlgorithm = new GeneticAlgorithm<uint>((int)_populationSize, (int)_maxNumSimulationSteps, _random, GetRandomGene, FitnessFunction, _bestIndexThreshold, _mutationRate);
 
+        Time.timeScale = _simulationTimeScale;
+
         _filePath = Application.persistentDataPath + "/" + "GeneticSave";
+    }
+
+    private void Update()
+    {
+        if (_simulationOngoing)
+        {
+            _isSimulationRunning = !IsLevelComplete();
+
+            if (_isSimulationRunning)
+            {
+                UpdateCriminals();
+                UpdateCitizens();
+                UpdatePolice();
+            }
+            else
+            {
+                _geneticAlgorithm.CreateNewGeneration();
+
+                ++_currentGeneration;
+
+                if (_currentGeneration >= _maxGenerations)
+                {
+                    _simulationOngoing = false;
+                    return;
+                }
+                else
+                {
+                    CreateCriminalGeneration();
+                    _isSimulationRunning = true;
+                }
+            }
+        }
+    }
+
+    private bool IsLevelComplete()
+    {
+        bool allCriminalsDead = true;
+        foreach (Criminal criminal in _criminals)
+        {
+            if (!criminal.GetIsDead())
+            {
+                allCriminalsDead = false;
+                break;
+            }
+        }
+
+        if (allCriminalsDead)
+        {
+            return true;
+        }
+
+        return _currentSimulationStep >= _maxNumSimulationSteps;
     }
 
     #region Criminals
@@ -123,8 +194,66 @@ public class Simulation : MonoBehaviour
 
     private void UpdateCriminals()
     {
-        foreach (Criminal criminal in _criminals)
+        for (int i = 0; i < _criminals.Count; i++)
         {
+            Criminal criminal = _criminals[i];
+            var citizenPos = GetClosestCitizenToPoint(criminal.transform.position, i).transform.position;
+            var policePos = GetClosestPoliceToPoint(criminal.transform.position, i).transform.position;
+
+            Vector2 posVec = new Vector2(criminal.transform.position.x, criminal.transform.position.y);
+            Vector2 cPosVec = new Vector2(citizenPos.x, citizenPos.y);
+            Vector2 pPosVec = new Vector2(policePos.x, policePos.y);
+
+            var distC = Vector2.Distance(posVec, cPosVec);
+            var distP = Vector2.Distance(posVec, pPosVec);
+
+            bool inKillRange = distC <= _killRange;
+            bool canHide = distP > _sightRange;
+            bool beingWatched = distP <= _sightRange;
+
+            bool isHiding = criminal.GetIsHiding();
+            bool isBeingChased = criminal.GetIsBeingChased();
+
+            int stateBoolData = 0;
+            stateBoolData |= (inKillRange ? 1 : 0)      << 0;
+            stateBoolData |= (isBeingChased ? 1 : 0)    << 1;
+            stateBoolData |= (beingWatched ? 1 : 0)     << 2;
+            stateBoolData |= (canHide ? 1 : 0)          << 3;
+            stateBoolData |= (isHiding ? 1 : 0)         << 4;
+
+            ClosestPoliceRange pRange;
+            ClosestCitizenRange cRange;
+
+            if (distC <= _killRange)
+            {
+                cRange = ClosestCitizenRange.KillRange;
+            }
+            else if (distC > _killRange && distC <= _sightRange)
+            {
+                cRange = ClosestCitizenRange.Close;
+            }
+            else
+            {
+                cRange = ClosestCitizenRange.Far;
+            }
+
+            if (distP <= _killRange)
+            {
+                pRange = ClosestPoliceRange.KillRange;
+            }
+            else if (distP > _killRange && distP <= _sightRange)
+            {
+                pRange = ClosestPoliceRange.Close;
+            }
+            else
+            {
+                pRange = ClosestPoliceRange.Far;
+            }
+
+            criminal.SetGameState(stateBoolData, cRange, pRange);
+
+            criminal.SelectAction();
+
             criminal.ApplyUpdateAction();
         }
     }

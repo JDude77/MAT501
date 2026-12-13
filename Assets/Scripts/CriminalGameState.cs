@@ -10,11 +10,10 @@ public class CriminalGameState
     private bool _canHide;
     private bool _isHiding;
 
-    private Vector2 _targetPosition;
-    private Vector2 _closestPolicePosition;
-    private Vector2 _closestCitizenPosition;
+    private Simulation.ClosestCitizenRange _closestCitizenRange;
+    private Simulation.ClosestPoliceRange _closestPoliceRange;
 
-    public void Update(int stateBoolData, Vector2 targetPosition, Vector2 closestPolicePosition, Vector2 closestCitizenPosition)
+    public void Update(int stateBoolData, Simulation.ClosestCitizenRange closestCitizenRange, Simulation.ClosestPoliceRange closestPoliceRange)
     {
         _inCitizenKillRange         = ((stateBoolData >> 0) & 1) == 1;
         _isBeingChasedByPolice      = ((stateBoolData >> 1) & 1) == 1;
@@ -22,22 +21,25 @@ public class CriminalGameState
         _canHide                    = ((stateBoolData >> 3) & 1) == 1;
         _isHiding                   = ((stateBoolData >> 4) & 1) == 1;
 
-        _targetPosition             = targetPosition;
-        _closestPolicePosition      = closestPolicePosition;
-        _closestCitizenPosition     = closestCitizenPosition;
+        _closestCitizenRange        = closestCitizenRange;
+        _closestPoliceRange         = closestPoliceRange;
 
         SetID();
     }
 
     private void SetID()
     {
-        int bools = 0;
-        bools |= (_inCitizenKillRange ? 1 : 0) << 0;
-        bools |= (_isBeingChasedByPolice ? 1 : 0) << 1;
-        bools |= (_isBeingWatchedByPolice ? 1 : 0) << 2;
-        bools |= (_canHide ? 1 : 0) << 3;
-        bools |= (_isHiding ? 1 : 0) << 4;
+        int idData = 0;
 
-        ID = (int)(bools * _targetPosition.x * _targetPosition.y + _closestCitizenPosition.x * _closestCitizenPosition.y + _closestPolicePosition.x * _closestPolicePosition.y);
+        idData |= (_inCitizenKillRange ? 1 : 0)     << 0;
+        idData |= (_isBeingChasedByPolice ? 1 : 0)  << 1;
+        idData |= (_isBeingWatchedByPolice ? 1 : 0) << 2;
+        idData |= (_canHide ? 1 : 0)                << 3;
+        idData |= (_isHiding ? 1 : 0)               << 4;
+
+        idData |= 1 << (5 + (int)_closestCitizenRange);
+        idData |= 1 << (8 + (int)_closestPoliceRange);
+
+        ID = idData;
     }
 }

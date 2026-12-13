@@ -492,6 +492,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: SimArea
       objectReference: {fileID: 0}
+    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      propertyPath: _killRange
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      propertyPath: _numPolice
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      propertyPath: _sightRange
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      propertyPath: _numCitizens
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
