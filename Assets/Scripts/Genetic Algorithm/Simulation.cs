@@ -95,23 +95,24 @@ public class Simulation : MonoBehaviour
 
     private System.Random _random;
     private GeneticAlgorithm<uint> _geneticAlgorithm;
-    private readonly List<Criminal> _criminals;
-    private readonly List<List<Police>> _police;
-    private readonly List<List<Citizen>> _citizens;
+    private readonly List<Criminal> _criminals = new();
+    private readonly List<List<Police>> _police = new();
+    private readonly List<List<Citizen>> _citizens = new();
     private uint _currentGeneration = 0;
     private uint _numStates;
     private bool _isSimulationRunning = false;
-    private bool _simulationOngoing = true;
+    private bool _simulationOngoing = false;
 
     private string _filePath;
 
     private void Start()
     {
-        _numStates = (uint)Enum.GetNames(typeof(Criminal.Action)).Length;
+        // Multiply by two for each on/off boolean in the game state
+        _numStates = (uint)(Enum.GetNames(typeof(ClosestCitizenRange)).Length * Enum.GetNames(typeof(ClosestPoliceRange)).Length * 2 * 2 * 2 * 2 * 2 * 2);
 
         _random = new();
 
-        _geneticAlgorithm = new GeneticAlgorithm<uint>((int)_populationSize, (int)_maxNumSimulationSteps, _random, GetRandomGene, FitnessFunction, _bestIndexThreshold, _mutationRate);
+        _geneticAlgorithm = new GeneticAlgorithm<uint>((int)_populationSize, (int)_numStates, _random, GetRandomGene, FitnessFunction, _bestIndexThreshold, _mutationRate);
 
         Time.timeScale = _simulationTimeScale;
 
@@ -157,7 +158,17 @@ public class Simulation : MonoBehaviour
 
     public void StartSimulation()
     {
+        CreateCriminals();
+        CreateCitizens();
+        CreatePolice();
+        _simulationOngoing = true;
+        _isSimulationRunning = true;
+    }
 
+    public void StopSimulation()
+    {
+        _simulationOngoing = false;
+        _isSimulationRunning = false;
     }
 
     private bool IsLevelComplete()
@@ -194,7 +205,7 @@ public class Simulation : MonoBehaviour
             GameObject criminalGameObject = Instantiate(_criminalPrefab, _criminalSpawnPoint.transform.position, Quaternion.identity);
             Criminal criminal = criminalGameObject.GetComponent<Criminal>();
             criminal.Init(_numStates);
-            criminal.SetGene((CriminalDNA<uint>)_geneticAlgorithm.Population[i]);
+            criminal.SetGene(_geneticAlgorithm.Population[i]);
 
             _criminals.Add(criminal);
         }
@@ -259,6 +270,7 @@ public class Simulation : MonoBehaviour
     {
         for (int i = 0; i < _populationSize; ++i)
         {
+            _police.Add(new());
             for (int j = 0; j < _numPolice; ++j)
             {
                 GameObject policeGameObject = Instantiate(_policePrefab, _policeSpawnPoints[j % (int)_numPolice].transform.position, Quaternion.identity);
@@ -319,6 +331,7 @@ public class Simulation : MonoBehaviour
     {
         for (int i = 0; i < _populationSize; ++i)
         {
+            _citizens.Add(new());
             for (int j = 0; j < _numCitizens; ++j)
             {
                 GameObject citizenGameObject = Instantiate(_citizenPrefab, _citizenSpawnPoints[j % (int)_numCitizens].transform.position, Quaternion.identity);

@@ -51,7 +51,7 @@ public class Criminal : MonoBehaviour
         _stateSize = stateSize;
     }
 
-    public void SetGene(CriminalDNA<uint> geneData)
+    public void SetGene(DNA<uint> geneData)
     {
         if (geneData.Genes.Length != _stateSize)
         {
@@ -84,14 +84,11 @@ public class Criminal : MonoBehaviour
 
     public void SelectAction()
     {
-        int gameStateID = _gameState.ID;
-        if (gameStateID >= _criminalActions.Count)
-        {
-            Debug.LogError("Cannot select action for game state " + gameStateID);
-            return;
-        }
+        //_gameState.UnpackIDData(out bool chased, out bool watched, out bool hide, out bool hiding, out bool alerting, out Simulation.ClosestCitizenRange citizenRange, out Simulation.ClosestPoliceRange policeRange);
 
-        SetAction((Action)_criminalActions[gameStateID]);
+        int action = _gameState.ID;
+
+        SetAction((Action)_criminalActions[action % (int)_stateSize]);
     }
 
     public int GetKills()
