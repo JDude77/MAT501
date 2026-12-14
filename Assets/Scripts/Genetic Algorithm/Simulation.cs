@@ -108,7 +108,7 @@ public class Simulation : MonoBehaviour
     private void Start()
     {
         // Multiply by two for each on/off boolean in the game state
-        _numStates = (uint)(Enum.GetNames(typeof(ClosestCitizenRange)).Length * Enum.GetNames(typeof(ClosestPoliceRange)).Length * 2 * 2 * 2 * 2 * 2 * 2);
+        _numStates = (uint)(Enum.GetNames(typeof(ClosestCitizenRange)).Length * Enum.GetNames(typeof(ClosestPoliceRange)).Length * 2 * 2 * 2 * 2 * 2);
 
         _random = new();
 
@@ -130,9 +130,11 @@ public class Simulation : MonoBehaviour
                 UpdateCriminals();
                 UpdateCitizens();
                 UpdatePolice();
+                ++_currentSimulationStep;
             }
             else
             {
+                _currentSimulationStep = 0;
                 RemoveOldCitizens();
                 RemoveOldPolice();
 
@@ -142,6 +144,7 @@ public class Simulation : MonoBehaviour
 
                 if (_currentGeneration >= _maxGenerations)
                 {
+                    RemoveOldCriminals();
                     _simulationOngoing = false;
                     return;
                 }
@@ -163,10 +166,14 @@ public class Simulation : MonoBehaviour
         CreatePolice();
         _simulationOngoing = true;
         _isSimulationRunning = true;
+        _currentGeneration = 0;
     }
 
     public void StopSimulation()
     {
+        RemoveOldCriminals();
+        RemoveOldCitizens();
+        RemoveOldPolice();
         _simulationOngoing = false;
         _isSimulationRunning = false;
     }
@@ -227,7 +234,6 @@ public class Simulation : MonoBehaviour
             float citizenDistance = Vector2.Distance(posVec, cPosVec);
             float policeDistance = Vector2.Distance(posVec, pPosVec);
 
-            bool inKillRange = citizenDistance <= _killRange;
             bool canHide = policeDistance > _sightRange;
             bool beingWatched = policeDistance <= _sightRange;
 
@@ -236,12 +242,11 @@ public class Simulation : MonoBehaviour
             bool isAlteringPolice = criminal.GetIsAlertingPolice();
 
             int stateBoolData = 0;
-            stateBoolData |= (inKillRange ? 1 : 0)      << 0;
-            stateBoolData |= (isBeingChased ? 1 : 0)    << 1;
-            stateBoolData |= (beingWatched ? 1 : 0)     << 2;
-            stateBoolData |= (canHide ? 1 : 0)          << 3;
-            stateBoolData |= (isHiding ? 1 : 0)         << 4;
-            stateBoolData |= (isAlteringPolice ? 1 : 0) << 5;
+            stateBoolData |= (isBeingChased ? 1 : 0)    << 0;
+            stateBoolData |= (beingWatched ? 1 : 0)     << 1;
+            stateBoolData |= (canHide ? 1 : 0)          << 2;
+            stateBoolData |= (isHiding ? 1 : 0)         << 3;
+            stateBoolData |= (isAlteringPolice ? 1 : 0) << 4;
 
             ClosestCitizenRange citizenRange = ConvertCitizenDistanceToRange(citizenDistance);
             ClosestPoliceRange policeRange = ConvertPoliceDistanceToRange(policeDistance);
@@ -256,7 +261,7 @@ public class Simulation : MonoBehaviour
 
     private void RemoveOldCriminals()
     {
-        for (int i = _criminals.Count; i >= 0; --i)
+        for (int i = 0; i < _criminals.Count; ++i)
         {
             Destroy(_criminals[i].gameObject);
         }
@@ -293,9 +298,9 @@ public class Simulation : MonoBehaviour
 
     private void RemoveOldPolice()
     {
-        for (int i = _police.Count; i >= 0; --i)
+        for (int i = 0; i < _police.Count; ++i)
         {
-            for (int j = _police[i].Count; j >= 0; --j)
+            for (int j = _police[i].Count - 1; j >= 0; --j)
             {
                 Destroy(_police[i][j].gameObject);
             }
@@ -349,7 +354,7 @@ public class Simulation : MonoBehaviour
             {
                 if (_citizens[i][j])
                 {
-                    _citizens[i][j].UpdateFSM();
+                    _citizens[i][j].UpdateCitizenWander();
                 }
             }
         }
@@ -357,11 +362,14 @@ public class Simulation : MonoBehaviour
 
     private void RemoveOldCitizens()
     {
-        for (int i = _citizens.Count; i >= 0; --i)
+        for (int i = 0; i < _citizens.Count; ++i)
         {
-            for (int j = _citizens[i].Count; j >= 0; --j)
+            for (int j = _citizens[i].Count - 1; j >= 0; --j)
             {
-                Destroy(_citizens[i][j].gameObject);
+                if (_citizens[i][j])
+                {
+                    Destroy(_citizens[i][j].gameObject);
+                }
             }
 
             _citizens[i].Clear();

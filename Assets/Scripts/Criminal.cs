@@ -7,7 +7,7 @@ public class Criminal : MonoBehaviour
 {
     public enum Action { None, Wander, MoveToClosestCitizen, KillClosestCitizen, RunAwayFromClosestPolice, HideFromPolice };
 
-    private readonly float _speed = 1.0f;
+    private readonly float _speed = 0.9f;
 
     private int _kills = 0;
     private int _successfulHides = 0;
@@ -103,6 +103,7 @@ public class Criminal : MonoBehaviour
 
     public void SetAction(Action action)
     {
+        Debug.Log("Action: " + action.ToString());
         _updateAction = action;
     }
 
@@ -129,7 +130,7 @@ public class Criminal : MonoBehaviour
                 break;
 
             case Action.KillClosestCitizen:
-                if (_gameState.ClosestCitizenRange == Simulation.ClosestCitizenRange.Close)
+                if (_gameState.ClosestCitizenRange == Simulation.ClosestCitizenRange.KillRange)
                 {
                     _gameState.ClosestCitizen.Kill();
                     _isAlertingPolice = true;

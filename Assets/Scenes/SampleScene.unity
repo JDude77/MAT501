@@ -241,7 +241,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &336769269
 RectTransform:
   m_ObjectHideFlags: 0
@@ -308,7 +308,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 5579417133286324093}
         m_TargetAssemblyTypeName: Simulation, Assembly-CSharp
-        m_MethodName: StartSimulation
+        m_MethodName: StopSimulation
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1195,6 +1195,10 @@ PrefabInstance:
     - target: {fileID: 7942374563483030165, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      propertyPath: _killRange
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

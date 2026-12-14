@@ -5,22 +5,21 @@ public class CriminalGameState
 {
     public int ID { get; private set; }
 
-    private bool _inCitizenKillRange;
     private bool _isBeingChasedByPolice;
     private bool _isBeingWatchedByPolice;
     private bool _canHide;
     private bool _isHiding;
     private bool _isAlertingPolice;
 
-    public Simulation.ClosestCitizenRange ClosestCitizenRange { get; private set; }
-    public Simulation.ClosestPoliceRange ClosestPoliceRange { get; private set; }
+    public ClosestCitizenRange ClosestCitizenRange { get; private set; } = ClosestCitizenRange.Far;
+    public ClosestPoliceRange ClosestPoliceRange { get; private set; } = ClosestPoliceRange.Far;
 
     public Vector2 ClosestPolicePosition { get; private set; }
     public Vector2 ClosestCitizenPosition { get; private set;}
 
     public Citizen ClosestCitizen { get; private set; }
 
-    public void Update(int stateBoolData, Simulation.ClosestCitizenRange closestCitizenRange, Simulation.ClosestPoliceRange closestPoliceRange, Vector2 closestCitizenPosition, Vector2 closestPolicePosition, Citizen closestCitizen)
+    public void Update(int stateBoolData, ClosestCitizenRange closestCitizenRange, ClosestPoliceRange closestPoliceRange, Vector2 closestCitizenPosition, Vector2 closestPolicePosition, Citizen closestCitizen)
     {
         _isBeingChasedByPolice      = ((stateBoolData >> 0) & 1) == 1;
         _isBeingWatchedByPolice     = ((stateBoolData >> 1) & 1) == 1;

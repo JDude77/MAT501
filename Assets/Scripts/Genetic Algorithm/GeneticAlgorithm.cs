@@ -52,14 +52,14 @@ public class GeneticAlgorithm<T>
 
         for (int i = 0; i < Population.Count; ++i)
         {
-            if (i < BestIndexThreshold)
+            if (i <= BestIndexThreshold)
             {
                 _newPopulation.Add(Population[i]);
             }
             else
             {
-                DNA<T> parentA = null;
-                DNA<T> parentB = null;
+                DNA<T> parentA = SelectParent();
+                DNA<T> parentB = SelectParent();
 
                 DNA<T> child = parentA.Crossover(parentB);
 
