@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class Simulation : MonoBehaviour
@@ -62,11 +61,11 @@ public class Simulation : MonoBehaviour
     private uint _numPolice;
 
     [SerializeField]
-    [Range(1, 10)]
+    [Range(1, 3)]
     private uint _killRange;
 
     [SerializeField]
-    [Range(1, 200)]
+    [Range(1, 20)]
     private uint _sightRange;
     #endregion
 
@@ -104,7 +103,6 @@ public class Simulation : MonoBehaviour
     private bool _isSimulationRunning = false;
     private bool _simulationOngoing = true;
 
-    [SerializeField]
     private string _filePath;
 
     private void Start()
@@ -134,6 +132,9 @@ public class Simulation : MonoBehaviour
             }
             else
             {
+                RemoveOldCitizens();
+                RemoveOldPolice();
+
                 _geneticAlgorithm.CreateNewGeneration();
 
                 ++_currentGeneration;
@@ -146,6 +147,8 @@ public class Simulation : MonoBehaviour
                 else
                 {
                     CreateCriminalGeneration();
+                    CreateCitizens();
+                    CreatePolice();
                     _isSimulationRunning = true;
                 }
             }
@@ -197,22 +200,24 @@ public class Simulation : MonoBehaviour
         for (int i = 0; i < _criminals.Count; i++)
         {
             Criminal criminal = _criminals[i];
-            var citizenPos = GetClosestCitizenToPoint(criminal.transform.position, i).transform.position;
+            var citizen = GetClosestCitizenToPoint(criminal.transform.position, i);
+            var citizenPos = citizen.transform.position;
             var policePos = GetClosestPoliceToPoint(criminal.transform.position, i).transform.position;
 
-            Vector2 posVec = new Vector2(criminal.transform.position.x, criminal.transform.position.y);
-            Vector2 cPosVec = new Vector2(citizenPos.x, citizenPos.y);
-            Vector2 pPosVec = new Vector2(policePos.x, policePos.y);
+            Vector2 posVec = new(criminal.transform.position.x, criminal.transform.position.y);
+            Vector2 cPosVec = new(citizenPos.x, citizenPos.y);
+            Vector2 pPosVec = new(policePos.x, policePos.y);
 
-            var distC = Vector2.Distance(posVec, cPosVec);
-            var distP = Vector2.Distance(posVec, pPosVec);
+            float citizenDistance = Vector2.Distance(posVec, cPosVec);
+            float policeDistance = Vector2.Distance(posVec, pPosVec);
 
-            bool inKillRange = distC <= _killRange;
-            bool canHide = distP > _sightRange;
-            bool beingWatched = distP <= _sightRange;
+            bool inKillRange = citizenDistance <= _killRange;
+            bool canHide = policeDistance > _sightRange;
+            bool beingWatched = policeDistance <= _sightRange;
 
             bool isHiding = criminal.GetIsHiding();
             bool isBeingChased = criminal.GetIsBeingChased();
+            bool isAlteringPolice = criminal.GetIsAlertingPolice();
 
             int stateBoolData = 0;
             stateBoolData |= (inKillRange ? 1 : 0)      << 0;
@@ -220,37 +225,12 @@ public class Simulation : MonoBehaviour
             stateBoolData |= (beingWatched ? 1 : 0)     << 2;
             stateBoolData |= (canHide ? 1 : 0)          << 3;
             stateBoolData |= (isHiding ? 1 : 0)         << 4;
+            stateBoolData |= (isAlteringPolice ? 1 : 0) << 5;
 
-            ClosestPoliceRange pRange;
-            ClosestCitizenRange cRange;
+            ClosestCitizenRange citizenRange = ConvertCitizenDistanceToRange(citizenDistance);
+            ClosestPoliceRange policeRange = ConvertPoliceDistanceToRange(policeDistance);
 
-            if (distC <= _killRange)
-            {
-                cRange = ClosestCitizenRange.KillRange;
-            }
-            else if (distC > _killRange && distC <= _sightRange)
-            {
-                cRange = ClosestCitizenRange.Close;
-            }
-            else
-            {
-                cRange = ClosestCitizenRange.Far;
-            }
-
-            if (distP <= _killRange)
-            {
-                pRange = ClosestPoliceRange.KillRange;
-            }
-            else if (distP > _killRange && distP <= _sightRange)
-            {
-                pRange = ClosestPoliceRange.Close;
-            }
-            else
-            {
-                pRange = ClosestPoliceRange.Far;
-            }
-
-            criminal.SetGameState(stateBoolData, cRange, pRange);
+            criminal.SetGameState(stateBoolData, citizenRange, policeRange, citizenPos, policePos, citizen);
 
             criminal.SelectAction();
 
@@ -274,7 +254,7 @@ public class Simulation : MonoBehaviour
     {
         for (int i = 0; i < _populationSize; ++i)
         {
-            for (int j = 0; j > _numPolice; ++j)
+            for (int j = 0; j < _numPolice; ++j)
             {
                 GameObject policeGameObject = Instantiate(_policePrefab, _policeSpawnPoints[j % (int)_numPolice].transform.position, Quaternion.identity);
 
@@ -285,7 +265,13 @@ public class Simulation : MonoBehaviour
 
     private void UpdatePolice()
     {
-        //TODO
+        for (int i = 0; i < _police.Count; ++i)
+        {
+            for (int j = 0; j < _police[i].Count; ++j)
+            {
+                _police[i][j].UpdateFSM();
+            }
+        }
     }
 
     private void RemoveOldPolice()
@@ -302,6 +288,25 @@ public class Simulation : MonoBehaviour
 
         _police.Clear();
     }
+
+    private ClosestPoliceRange ConvertPoliceDistanceToRange(float policeDistance)
+    {
+        ClosestPoliceRange policeRange;
+        if (policeDistance <= _killRange)
+        {
+            policeRange = ClosestPoliceRange.KillRange;
+        }
+        else if (policeDistance > _killRange && policeDistance <= _sightRange)
+        {
+            policeRange = ClosestPoliceRange.Close;
+        }
+        else
+        {
+            policeRange = ClosestPoliceRange.Far;
+        }
+
+        return policeRange;
+    }
     #endregion
 
     #region Citizens
@@ -309,7 +314,7 @@ public class Simulation : MonoBehaviour
     {
         for (int i = 0; i < _populationSize; ++i)
         {
-            for (int j = 0; j > _numCitizens; ++j)
+            for (int j = 0; j < _numCitizens; ++j)
             {
                 GameObject citizenGameObject = Instantiate(_citizenPrefab, _citizenSpawnPoints[j % (int)_numCitizens].transform.position, Quaternion.identity);
 
@@ -320,7 +325,16 @@ public class Simulation : MonoBehaviour
 
     private void UpdateCitizens()
     {
-        //TODO
+        for (int i = 0; i < _citizens.Count; ++i)
+        {
+            for (int j = 0; j < _citizens[i].Count; ++j)
+            {
+                if (_citizens[i][j])
+                {
+                    _citizens[i][j].UpdateFSM();
+                }
+            }
+        }
     }
 
     private void RemoveOldCitizens()
@@ -336,6 +350,25 @@ public class Simulation : MonoBehaviour
         }
 
         _citizens.Clear();
+    }
+
+    private ClosestCitizenRange ConvertCitizenDistanceToRange(float citizenDistance)
+    {
+        ClosestCitizenRange citizenRange;
+        if (citizenDistance <= _killRange)
+        {
+            citizenRange = ClosestCitizenRange.KillRange;
+        }
+        else if (citizenDistance > _killRange && citizenDistance <= _sightRange)
+        {
+            citizenRange = ClosestCitizenRange.Close;
+        }
+        else
+        {
+            citizenRange = ClosestCitizenRange.Far;
+        }
+
+        return citizenRange;
     }
     #endregion
 
@@ -434,10 +467,21 @@ public class Simulation : MonoBehaviour
     {
         float score = 0.0f;
 
-        for (int i = 0; i < _geneticAlgorithm.Population[index].Genes.Length; ++i)
+        Criminal criminal = _criminals[index];
+        if (!criminal)
         {
-            //TODO
+            Debug.LogError($"[{nameof(Simulation)}][{nameof(FitnessFunction)}] - Failed to get Criminal at index {index}");
+            return -1;
         }
+
+        score += criminal.GetSuccessfulHides();
+        score += criminal.GetKills();
+        // Additional: Lifetime? Times Chased?
+
+        //for (int i = 0; i < _geneticAlgorithm.Population[index].Genes.Length; ++i)
+        //{
+        //    //TODO
+        //}
 
         return score;
     }

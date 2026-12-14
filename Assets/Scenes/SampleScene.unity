@@ -119,6 +119,37 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &5422688
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5422689}
+  m_Layer: 0
+  m_Name: Citizen Spawn Point (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 3306451490063965843, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5422689
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5422688}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.12, y: 0, z: 2.77}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5579417133286324092}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -361,6 +392,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1008713754
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1008713755}
+  m_Layer: 0
+  m_Name: Police Spawn Point (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 4422084297763085224, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1008713755
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1008713754}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.13, y: 0, z: -3.26}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5579417133286324093}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2081731431
 GameObject:
   m_ObjectHideFlags: 0
@@ -493,26 +555,42 @@ PrefabInstance:
       value: SimArea
       objectReference: {fileID: 0}
     - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: _killRange
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: _numPolice
+      propertyPath: _policeSpawnPoints.Array.size
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: _sightRange
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: _numCitizens
+      propertyPath: _citizenSpawnPoints.Array.size
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      propertyPath: '_policeSpawnPoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1008713754}
+    - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      propertyPath: '_citizenSpawnPoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 5422688}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2589386516970332675, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1008713755}
+    - targetCorrespondingSourceObject: {fileID: 5060437149065729470, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5422689}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+--- !u!4 &5579417133286324092 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5060437149065729470, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+  m_PrefabInstance: {fileID: 5579417133286324091}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5579417133286324093 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2589386516970332675, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
+  m_PrefabInstance: {fileID: 5579417133286324091}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

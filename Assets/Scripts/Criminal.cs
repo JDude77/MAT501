@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 
 public class Criminal : MonoBehaviour
@@ -20,6 +21,10 @@ public class Criminal : MonoBehaviour
     private bool _isHiding;
     private bool _isBeingChased;
     private bool _isDead;
+    private bool _isAlertingPolice;
+
+    private Vector2 _topLeftBounds;
+    private Vector2 _bottomRightBounds;
 
     private readonly CriminalGameState _gameState = new();
 
@@ -27,6 +32,10 @@ public class Criminal : MonoBehaviour
     {
         _actionSize = (uint)Enum.GetNames(typeof(Action)).Length;
         _updateAction = Action.None;
+
+        GameObject bounds = GameObject.FindGameObjectWithTag("Bounds");
+        _topLeftBounds      = (Vector2)bounds.transform.position - (Vector2)bounds.transform.lossyScale * 0.5f;
+        _bottomRightBounds  = (Vector2)bounds.transform.position + (Vector2)bounds.transform.lossyScale * 0.5f;
     }
 
     public void Init(uint stateSize)
@@ -36,6 +45,8 @@ public class Criminal : MonoBehaviour
         _isBeingChased = false;
         _isHiding = false;
         _isDead = false;
+        _isAlertingPolice = false;
+        _updateAction = Action.None;
 
         _stateSize = stateSize;
     }
@@ -66,9 +77,9 @@ public class Criminal : MonoBehaviour
         }
     }
 
-    public void SetGameState(int stateBoolBits, Simulation.ClosestCitizenRange closestCitizenRange, Simulation.ClosestPoliceRange closestPoliceRange)
+    public void SetGameState(int stateBoolBits, Simulation.ClosestCitizenRange closestCitizenRange, Simulation.ClosestPoliceRange closestPoliceRange, Vector2 closestCitizenPosition, Vector2 closestPolicePosition, Citizen closestCitizen)
     {
-        _gameState.Update(stateBoolBits, closestCitizenRange, closestPoliceRange);
+        _gameState.Update(stateBoolBits, closestCitizenRange, closestPoliceRange, closestCitizenPosition, closestPolicePosition, closestCitizen);
     }
 
     public void SelectAction()
@@ -98,28 +109,55 @@ public class Criminal : MonoBehaviour
         _updateAction = action;
     }
 
+    public void Kill()
+    {
+        _isDead = true;
+    }
+
     public void ApplyUpdateAction()
     {
+        _isHiding = false;
+        _isBeingChased = false;
+        _isAlertingPolice = false;
+
+        if (_isDead)
+        {
+            return;
+        }
+
         switch (_updateAction)
         {
             case Action.MoveToClosestCitizen:
-                // TODO
+                transform.position = _gameState.ClosestCitizenPosition;
                 break;
 
             case Action.KillClosestCitizen:
-                // TODO
+                if (_gameState.ClosestCitizenRange == Simulation.ClosestCitizenRange.Close)
+                {
+                    _gameState.ClosestCitizen.Kill();
+                    _isAlertingPolice = true;
+                    ++_kills;
+                }
                 break;
 
             case Action.RunAwayFromClosestPolice:
-                // TODO
+                var runDir = (Vector2)transform.position - _gameState.ClosestPolicePosition;
+                runDir.Normalize();
+                runDir *= _speed;
+                transform.position = (Vector2)math.clamp(new Vector2(transform.position.x + runDir.x, transform.position.y + runDir.y), _topLeftBounds, _bottomRightBounds);
                 break;
 
             case Action.HideFromPolice:
-                // TODO
+                if (_gameState.ClosestPoliceRange == Simulation.ClosestPoliceRange.Far)
+                {
+                    _isHiding = true;
+                    ++_successfulHides;
+                }
                 break;
 
             case Action.Wander:
-                // TODO
+                var wanderDir = UnityEngine.Random.insideUnitCircle * _speed;
+                transform.position = (Vector2)math.clamp(new Vector2(transform.position.x + wanderDir.x, transform.position.y + wanderDir.y), _topLeftBounds, _bottomRightBounds);
                 break;
         }
     }
@@ -134,8 +172,13 @@ public class Criminal : MonoBehaviour
         return _isBeingChased;
     }
 
-    internal bool GetIsDead()
+    public bool GetIsDead()
     {
         return _isDead;
+    }
+
+    public bool GetIsAlertingPolice()
+    {
+        return _isAlertingPolice;
     }
 }

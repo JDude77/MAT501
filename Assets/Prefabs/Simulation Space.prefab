@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 1091446834958739458}
   serializedVersion: 2
   m_LocalRotation: {x: 0.6755903, y: -0, z: -0, w: 0.7372774}
-  m_LocalPosition: {x: -0.004055556, y: 1, z: -4.8652015}
-  m_LocalScale: {x: 1, y: 1, z: 0.24999991}
+  m_LocalPosition: {x: 0, y: 1, z: -4.95}
+  m_LocalScale: {x: 1, y: 1, z: 0.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1936349849821720609}
@@ -148,6 +148,37 @@ Transform:
   - {fileID: 988921215857376389}
   m_Father: {fileID: 2354205199559201766}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2536837906389456481
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1347550303005458849}
+  m_Layer: 0
+  m_Name: Police Spawn Point (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 4422084297763085224, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1347550303005458849
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2536837906389456481}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.13, y: 0, z: -3.26}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2589386516970332675}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3658792804888419865
 GameObject:
   m_ObjectHideFlags: 0
@@ -176,7 +207,7 @@ Transform:
   m_GameObject: {fileID: 3658792804888419865}
   serializedVersion: 2
   m_LocalRotation: {x: 0.6755903, y: -0, z: -0, w: -0.7372774}
-  m_LocalPosition: {x: -0.004055556, y: 1, z: 4.9348016}
+  m_LocalPosition: {x: 0, y: 1, z: 4.95}
   m_LocalScale: {x: 1, y: 1, z: 0.24999999}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -407,8 +438,8 @@ Transform:
   m_GameObject: {fileID: 4609052159595112984}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4777144, y: 0.5213338, z: -0.4777144, w: 0.5213338}
-  m_LocalPosition: {x: -4.9485, y: 1, z: 0.03480017}
-  m_LocalScale: {x: 1, y: 0.55743754, z: 0.24848989}
+  m_LocalPosition: {x: -4.95, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 0.55, z: 0.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1936349849821720609}
@@ -537,22 +568,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Simulation
   _populationSize: 50
+  _maxGenerations: 30
   _maxNumSimulationSteps: 20
-  _numPossibleMoves: 10
   _mutationRate: 0.01
   _bestIndexThreshold: 0
   _simulationTimeScale: 1
-  _numCitizens: 1
-  _numPolice: 1
+  _numCitizens: 2
+  _numPolice: 2
+  _killRange: 2
+  _sightRange: 50
   _criminalPrefab: {fileID: 3649744013223879105, guid: ef2bfe3bef6d51c4eb714d18f92f7711, type: 3}
   _policePrefab: {fileID: 8661411733372427750, guid: 9f3323e29e2c4a845bc29c2347995458, type: 3}
   _citizenPrefab: {fileID: 8488999324525634725, guid: ec2fb35c62b19ed4d827aa15188f105f, type: 3}
   _criminalSpawnPoint: {fileID: 7473805409663298450}
   _policeSpawnPoints:
   - {fileID: 8122572287946266966}
+  - {fileID: 2536837906389456481}
   _citizenSpawnPoints:
   - {fileID: 7335248391106801514}
-  _filePath: 
+  - {fileID: 7019849892196508634}
 --- !u!1 &6427806312397394771
 GameObject:
   m_ObjectHideFlags: 0
@@ -581,8 +615,8 @@ Transform:
   m_GameObject: {fileID: 6427806312397394771}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4777144, y: -0.5213338, z: 0.4777144, w: 0.5213338}
-  m_LocalPosition: {x: 4.9403887, y: 1, z: 0.03480017}
-  m_LocalScale: {x: 1, y: 0.55743754, z: 0.24848989}
+  m_LocalPosition: {x: 4.95, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 0.55, z: 0.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1936349849821720609}
@@ -666,6 +700,37 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &7019849892196508634
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5294952844056568393}
+  m_Layer: 0
+  m_Name: Citizen Spawn Point (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 3306451490063965843, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5294952844056568393
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7019849892196508634}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.12, y: 0, z: 2.77}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5060437149065729470}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7228220102949400515
 GameObject:
   m_ObjectHideFlags: 0
@@ -696,6 +761,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3784413992623157008}
+  - {fileID: 1347550303005458849}
   m_Father: {fileID: 2354205199559201766}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7335248391106801514
@@ -821,5 +887,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6288471701151343042}
+  - {fileID: 5294952844056568393}
   m_Father: {fileID: 2354205199559201766}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
