@@ -155,6 +155,11 @@ public class Simulation : MonoBehaviour
         }
     }
 
+    public void StartSimulation()
+    {
+
+    }
+
     private bool IsLevelComplete()
     {
         bool allCriminalsDead = true;

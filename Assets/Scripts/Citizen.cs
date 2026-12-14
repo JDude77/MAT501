@@ -3,9 +3,13 @@ using UnityEngine;
 
 public class Citizen : MonoBehaviour
 {
-    //TODO
     public void Kill()
     {
         Destroy(this);
+    }
+
+    public void UpdateFSM()
+    {
+        // TODO
     }
 }

@@ -9,6 +9,7 @@ TagManager:
   - Criminal
   - Police
   - Citizen
+  - Bounds
   layers:
   - Default
   - TransparentFX

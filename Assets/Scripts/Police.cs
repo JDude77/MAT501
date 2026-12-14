@@ -1,11 +1,9 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class Police : MonoBehaviour
 {
-    //TODO
-    internal void UpdateFSM()
+    public void UpdateFSM()
     {
-        throw new NotImplementedException();
+        //TODO
     }
 }
