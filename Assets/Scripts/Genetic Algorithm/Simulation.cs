@@ -215,6 +215,10 @@ public class Simulation : MonoBehaviour
             criminal.SetGene(_geneticAlgorithm.Population[i]);
 
             _criminals.Add(criminal);
+            if (i == 0)
+            {
+                _criminals[i].GetComponent<Criminal>().SetRender(true);
+            }
         }
     }
 
@@ -281,6 +285,11 @@ public class Simulation : MonoBehaviour
                 GameObject policeGameObject = Instantiate(_policePrefab, _policeSpawnPoints[j % (int)_numPolice].transform.position, Quaternion.identity);
 
                 _police[i].Add(policeGameObject.GetComponent<Police>());
+
+                if (i == 0)
+                {
+                    _police[i][j].GetComponent<Police>().SetRender(true);
+                }
             }
         }
     }
@@ -342,7 +351,24 @@ public class Simulation : MonoBehaviour
                 GameObject citizenGameObject = Instantiate(_citizenPrefab, _citizenSpawnPoints[j % (int)_numCitizens].transform.position, Quaternion.identity);
 
                 _citizens[i].Add(citizenGameObject.GetComponent<Citizen>());
+
+                if (i == 0)
+                {
+                    _citizens[i][j].GetComponent<Citizen>().SetRender(true);
+                }
             }
+        }
+    }
+
+    private void CreateCitizen(int simIndex, int citIndex)
+    {
+        GameObject citizenGameObject = Instantiate(_citizenPrefab, _citizenSpawnPoints[citIndex % (int)_numCitizens].transform.position, Quaternion.identity);
+
+        _citizens[simIndex][citIndex] = citizenGameObject.GetComponent<Citizen>();
+
+        if (simIndex == 0)
+        {
+            _citizens[simIndex][citIndex].GetComponent<Citizen>().SetRender(true);
         }
     }
 
@@ -355,6 +381,10 @@ public class Simulation : MonoBehaviour
                 if (_citizens[i][j])
                 {
                     _citizens[i][j].UpdateCitizenWander();
+                }
+                else
+                {
+                    CreateCitizen(i, j);
                 }
             }
         }
@@ -502,8 +532,10 @@ public class Simulation : MonoBehaviour
 
         score += criminal.GetSuccessfulHides();
         score += criminal.GetKills();
-        // Additional: Lifetime? Times Chased?
+        score += criminal.GetLifetime();
 
+        score -= criminal.GetFailedKills();
+        score -= criminal.GetFailedHides();
         //for (int i = 0; i < _geneticAlgorithm.Population[index].Genes.Length; ++i)
         //{
         //    //TODO

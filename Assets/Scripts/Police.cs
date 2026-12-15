@@ -1,6 +1,7 @@
 ﻿using Unity.Mathematics;
 using UnityEngine;
 
+[RequireComponent(typeof(SpriteRenderer))]
 public class Police : MonoBehaviour
 {
     private enum PoliceState { Wander, Pursuit, Killing }
@@ -10,12 +11,20 @@ public class Police : MonoBehaviour
 
     private Vector2 _topLeftBounds;
     private Vector2 _bottomRightBounds;
+    private bool _render = false;
+    public void SetRender(bool render)
+    {
+        _render = render;
+        GetComponent<SpriteRenderer>().enabled = _render;
+    }
 
     private void Awake()
     {
         GameObject bounds = GameObject.FindGameObjectWithTag("Bounds");
         _topLeftBounds = (Vector2)bounds.transform.position - (Vector2)bounds.transform.lossyScale * 0.5f;
         _bottomRightBounds = (Vector2)bounds.transform.position + (Vector2)bounds.transform.lossyScale * 0.5f;
+        
+        GetComponent<SpriteRenderer>().enabled = _render;
     }
 
     public void UpdateFSM()

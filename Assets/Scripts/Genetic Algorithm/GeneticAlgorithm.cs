@@ -122,7 +122,9 @@ public class GeneticAlgorithm<T>
             threshold -= Population[i].Fitness;
         }
 
-        return null;
+        int randomIndex = _random.Next(0, Population.Count);
+
+        return Population[randomIndex];
     }
 
     #region File I/O
