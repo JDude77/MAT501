@@ -30,6 +30,7 @@ public class Simulation : MonoBehaviour
     [SerializeField]
     [Range(1, 50)]
     private uint _maxNumSimulationSteps = 20;
+    public static uint MaxSimulationSteps = 20;
 
     [SerializeField]
     [Range(0, 1)]
@@ -47,8 +48,8 @@ public class Simulation : MonoBehaviour
     [Header("Game Parameters")]
 
     [SerializeField]
-    [Range(1, 100)]
-    private uint _simulationTimeScale;
+    [Range(0.005f, 2.0f)]
+    private float _simulationTimeScale;
 
     [SerializeField]
     [Range(1, 5)]
@@ -108,7 +109,7 @@ public class Simulation : MonoBehaviour
     private void Start()
     {
         // Multiply by two for each on/off boolean in the game state
-        _numStates = (uint)(Enum.GetNames(typeof(ClosestCitizenRange)).Length * Enum.GetNames(typeof(ClosestPoliceRange)).Length * 2 * 2 * 2 * 2 * 2);
+        _numStates = (uint)(Math.Pow(2, 7));
 
         _random = new();
 
@@ -161,6 +162,7 @@ public class Simulation : MonoBehaviour
 
     public void StartSimulation()
     {
+        Debug.Log($"[{nameof(Simulation)}][{nameof(StartSimulation)}] - SIMULATION STARTED MANUALLY");
         CreateCriminals();
         CreateCitizens();
         CreatePolice();
@@ -171,6 +173,7 @@ public class Simulation : MonoBehaviour
 
     public void StopSimulation()
     {
+        Debug.Log($"[{nameof(Simulation)}][{nameof(StopSimulation)}] - SIMULATION STOPPED MANUALLY");
         RemoveOldCriminals();
         RemoveOldCitizens();
         RemoveOldPolice();
@@ -226,36 +229,41 @@ public class Simulation : MonoBehaviour
     {
         for (int i = 0; i < _criminals.Count; i++)
         {
-            Criminal criminal = _criminals[i];
-            var citizen = GetClosestCitizenToPoint(criminal.transform.position, i);
-            var citizenPos = citizen.transform.position;
-            var policePos = GetClosestPoliceToPoint(criminal.transform.position, i).transform.position;
+            Criminal criminal       = _criminals[i];
 
-            Vector2 posVec = new(criminal.transform.position.x, criminal.transform.position.y);
-            Vector2 cPosVec = new(citizenPos.x, citizenPos.y);
-            Vector2 pPosVec = new(policePos.x, policePos.y);
+            var citizen             = GetClosestCitizenToPoint(criminal.transform.position, i);
+            var citizenPos          = citizen.transform.position;
+            var police              = GetClosestPoliceToPoint(criminal.transform.position, i);
+            var policePos           = police.transform.position;
 
-            float citizenDistance = Vector2.Distance(posVec, cPosVec);
-            float policeDistance = Vector2.Distance(posVec, pPosVec);
+            Vector2 posVec          = new(criminal.transform.position.x, criminal.transform.position.y);
+            Vector2 cPosVec         = new(citizenPos.x, citizenPos.y);
+            Vector2 pPosVec         = new(policePos.x, policePos.y);
 
-            bool canHide = policeDistance > _sightRange;
-            bool beingWatched = policeDistance <= _sightRange;
+            float citizenDistance   = Vector2.Distance(posVec, cPosVec);
+            float policeDistance    = Vector2.Distance(posVec, pPosVec);
 
-            bool isHiding = criminal.GetIsHiding();
-            bool isBeingChased = criminal.GetIsBeingChased();
-            bool isAlteringPolice = criminal.GetIsAlertingPolice();
+            bool isHiding           = criminal.GetIsHiding();
+            bool isBeingChased      = police.GetIsPursuingCriminal();
+            bool isAlertingPolice   = criminal.GetIsAlertingPolice();
+
+            ClosestCitizenRange citizenRange    = ConvertCitizenDistanceToRange(citizenDistance);
+            ClosestPoliceRange policeRange      = ConvertPoliceDistanceToRange(policeDistance);
+            bool canHide                        = policeRange == ClosestPoliceRange.Far;
+            bool beingWatched                   = policeRange < ClosestPoliceRange.Far;
+            bool isInPoliceKillRange            = policeRange == ClosestPoliceRange.KillRange;
+            bool isInCitizenRange               = citizenRange == ClosestCitizenRange.KillRange;
 
             int stateBoolData = 0;
-            stateBoolData |= (isBeingChased ? 1 : 0)    << 0;
-            stateBoolData |= (beingWatched ? 1 : 0)     << 1;
-            stateBoolData |= (canHide ? 1 : 0)          << 2;
-            stateBoolData |= (isHiding ? 1 : 0)         << 3;
-            stateBoolData |= (isAlteringPolice ? 1 : 0) << 4;
+            stateBoolData |= (isBeingChased ? 1 : 0)        << 0;
+            stateBoolData |= (beingWatched ? 1 : 0)         << 1;
+            stateBoolData |= (canHide ? 1 : 0)              << 2;
+            stateBoolData |= (isHiding ? 1 : 0)             << 3;
+            stateBoolData |= (isAlertingPolice ? 1 : 0)     << 4;
+            stateBoolData |= (isInPoliceKillRange ? 1 : 0)  << 5;
+            stateBoolData |= (isInCitizenRange ? 1 : 0)     << 6;
 
-            ClosestCitizenRange citizenRange = ConvertCitizenDistanceToRange(citizenDistance);
-            ClosestPoliceRange policeRange = ConvertPoliceDistanceToRange(policeDistance);
-
-            criminal.SetGameState(stateBoolData, citizenRange, policeRange, citizenPos, policePos, citizen);
+            criminal.SetGameState(stateBoolData, citizenPos, policePos, citizen);
 
             criminal.SelectAction();
 
@@ -282,7 +290,7 @@ public class Simulation : MonoBehaviour
             _police.Add(new());
             for (int j = 0; j < _numPolice; ++j)
             {
-                GameObject policeGameObject = Instantiate(_policePrefab, _policeSpawnPoints[j % (int)_numPolice].transform.position, Quaternion.identity);
+                GameObject policeGameObject = Instantiate(_policePrefab, _policeSpawnPoints[j % (int)_policeSpawnPoints.Count].transform.position, Quaternion.identity);
 
                 _police[i].Add(policeGameObject.GetComponent<Police>());
 
@@ -290,6 +298,8 @@ public class Simulation : MonoBehaviour
                 {
                     _police[i][j].GetComponent<Police>().SetRender(true);
                 }
+
+                _police[i][j].Init(_criminals[i]);
             }
         }
     }
@@ -348,23 +358,23 @@ public class Simulation : MonoBehaviour
             _citizens.Add(new());
             for (int j = 0; j < _numCitizens; ++j)
             {
-                GameObject citizenGameObject = Instantiate(_citizenPrefab, _citizenSpawnPoints[j % (int)_numCitizens].transform.position, Quaternion.identity);
-
-                _citizens[i].Add(citizenGameObject.GetComponent<Citizen>());
-
-                if (i == 0)
-                {
-                    _citizens[i][j].GetComponent<Citizen>().SetRender(true);
-                }
+                CreateCitizen(i, j);
             }
         }
     }
 
     private void CreateCitizen(int simIndex, int citIndex)
     {
-        GameObject citizenGameObject = Instantiate(_citizenPrefab, _citizenSpawnPoints[citIndex % (int)_numCitizens].transform.position, Quaternion.identity);
+        GameObject citizenGameObject = Instantiate(_citizenPrefab, _citizenSpawnPoints[citIndex % (int)_citizenSpawnPoints.Count].transform.position, Quaternion.identity);
 
-        _citizens[simIndex][citIndex] = citizenGameObject.GetComponent<Citizen>();
+        if (_citizens[simIndex].Count < citIndex + 1)
+        {
+            _citizens[simIndex].Add(citizenGameObject.GetComponent<Citizen>());
+        }
+        else
+        {
+            _citizens[simIndex][citIndex] = citizenGameObject.GetComponent<Citizen>();
+        }
 
         if (simIndex == 0)
         {

@@ -21,10 +21,14 @@ public class Criminal : MonoBehaviour
     private uint _actionSize;
     private uint _stateSize;
 
+    private bool _isBeingChasedByPolice;
+    private bool _isBeingWatchedByPolice;
+    private bool _canHide;
     private bool _isHiding;
-    private bool _isBeingChased;
-    private bool _isDead;
     private bool _isAlertingPolice;
+    private bool _isInPoliceKillRange;
+    private bool _isInCitizenKillRange;
+    private bool _isDead;
     private float _lifetime;
 
     private Vector2 _topLeftBounds;
@@ -58,7 +62,7 @@ public class Criminal : MonoBehaviour
         _unsuccessfulKills = 0;
         _successfulHides = 0;
         _unsuccessfulHides = 0;
-        _isBeingChased = false;
+        _isBeingChasedByPolice = false;
         _isHiding = false;
         _isDead = false;
         _isAlertingPolice = false;
@@ -93,31 +97,25 @@ public class Criminal : MonoBehaviour
         }
     }
 
-    public void SetGameState(int stateBoolBits, Simulation.ClosestCitizenRange closestCitizenRange, Simulation.ClosestPoliceRange closestPoliceRange, Vector2 closestCitizenPosition, Vector2 closestPolicePosition, Citizen closestCitizen)
+    public void SetGameState(int stateBoolBits, Vector2 closestCitizenPosition, Vector2 closestPolicePosition, Citizen closestCitizen)
     {
-        _gameState.Update(stateBoolBits, closestCitizenRange, closestPoliceRange, closestCitizenPosition, closestPolicePosition, closestCitizen);
+        _gameState.Update(stateBoolBits, closestCitizenPosition, closestPolicePosition, closestCitizen);
     }
 
     public void SelectAction()
     {
-        _gameState.UnpackIDData(out bool chased, out bool watched, out bool hide, out bool hiding, out bool alerting, out Simulation.ClosestCitizenRange citizenRange, out Simulation.ClosestPoliceRange policeRange);
+        _gameState.UnpackIDData(out bool chased, out bool watched, out bool hide, out bool hiding, out bool alerting, out bool policeKillRange, out bool citizenKillRange);
 
-        int iChased     = chased ? 1 : 0;
-        int iWatched    = watched ? 1 : 0;
-        int iHide       = hide ? 1 : 0;
-        int iHidden     = hiding ? 1 : 0;
-        int iAlerting   = alerting ? 1 : 0;
+        int action = 0;
+        action |= (chased ? 1 : 0)              << 0;
+        action |= (watched ? 1 : 0)             << 1;
+        action |= (hide ? 1 : 0)                << 2;
+        action |= (hiding ? 1 : 0)              << 3;
+        action |= (alerting ? 1 : 0)            << 4;
+        action |= (policeKillRange ? 1 : 0)     << 5;
+        action |= (citizenKillRange ? 1 : 0)    << 6;
 
-        int iCitizenRange = (int)citizenRange;
-        int iPoliceRange = (int)policeRange;
-
-        int action = 
-            ((int)Mathf.Pow(2, 4) * (int)Mathf.Pow(3, 2) * iChased) + 
-            ((int)Mathf.Pow(2, 3) * (int)Mathf.Pow(3, 2) * iWatched) + 
-            ((int)Mathf.Pow(2, 2) * (int)Mathf.Pow(3, 2) * iHide) +
-            (2 * (int)Mathf.Pow(3, 2) * iHidden) +
-            (2 * 3 * iAlerting) +
-            (2 * iCitizenRange) + iPoliceRange;
+        Debug.Log($"[{nameof(Criminal)}][{nameof(SelectAction)}] - ACTION INT: {action} - ACTIONS LENGTH: {_criminalActions.Count}");
 
         SetAction((Action)_criminalActions[action % (int)_stateSize]);
     }
@@ -134,7 +132,6 @@ public class Criminal : MonoBehaviour
 
     public void SetAction(Action action)
     {
-        Debug.Log("Action: " + action.ToString());
         _updateAction = action;
     }
 
@@ -145,14 +142,16 @@ public class Criminal : MonoBehaviour
 
     public void ApplyUpdateAction()
     {
-        _isHiding = false;
-        _isBeingChased = false;
-        _isAlertingPolice = false;
-
         if (_isDead)
         {
             return;
         }
+
+        _gameState.UnpackIDData(out _isBeingChasedByPolice, out _isBeingWatchedByPolice, out _canHide, out _isHiding, out _isAlertingPolice, out _isInPoliceKillRange, out _isInCitizenKillRange);
+
+        _isHiding = false;
+        _isBeingChasedByPolice = false;
+        _isAlertingPolice = false;
 
         switch (_updateAction)
         {
@@ -161,7 +160,7 @@ public class Criminal : MonoBehaviour
                 break;
 
             case Action.KillClosestCitizen:
-                if (_gameState.ClosestCitizenRange == Simulation.ClosestCitizenRange.KillRange)
+                if (_isInPoliceKillRange)
                 {
                     _gameState.ClosestCitizen.Kill();
                     _isAlertingPolice = true;
@@ -181,7 +180,7 @@ public class Criminal : MonoBehaviour
                 break;
 
             case Action.HideFromPolice:
-                if (_gameState.ClosestPoliceRange == Simulation.ClosestPoliceRange.Far)
+                if (!_isBeingWatchedByPolice)
                 {
                     _isHiding = true;
                     ++_successfulHides;
@@ -197,8 +196,6 @@ public class Criminal : MonoBehaviour
                 transform.position = (Vector2)math.clamp(new Vector2(transform.position.x + wanderDir.x, transform.position.y + wanderDir.y), _topLeftBounds, _bottomRightBounds);
                 break;
         }
-
-        ++_lifetime;
     }
 
     public bool GetIsHiding()
@@ -208,7 +205,7 @@ public class Criminal : MonoBehaviour
 
     public bool GetIsBeingChased()
     {
-        return _isBeingChased;
+        return _isBeingChasedByPolice;
     }
 
     public bool GetIsDead()
@@ -234,5 +231,10 @@ public class Criminal : MonoBehaviour
     public float GetFailedHides()
     {
         return _unsuccessfulHides;
+    }
+
+    public bool GetIsInPoliceKillRange()
+    {
+        return _isInPoliceKillRange;
     }
 }

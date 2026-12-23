@@ -1180,25 +1180,13 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2589386516970332675, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.1
-      objectReference: {fileID: 0}
     - target: {fileID: 4512552686908521562, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
       propertyPath: m_Name
       value: SimArea
       objectReference: {fileID: 0}
-    - target: {fileID: 5060437149065729470, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7942374563483030165, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.1
-      objectReference: {fileID: 0}
     - target: {fileID: 9146502388472125699, guid: e31f32c0d74231b4baa114ecec44b131, type: 3}
-      propertyPath: _killRange
-      value: 1
+      propertyPath: _simulationTimeScale
+      value: 0.1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
